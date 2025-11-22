@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8" />
+<title>Timer</title>
+<style>
+body {
+  font-family: sans-serif;
+  text-align: center;
+  margin-top: 40px;
+}
+.circle {
+  width: 200px;
+  height: 200px;
+  border-radius: 50%;
+  background: conic-gradient(#4caf50 var(--deg), #e0e0e0 0deg);
+  position: relative;
+  margin: auto;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+.time {
+  font-size: 26px;
+  font-weight: bold;
+  position: absolute;
+}
+.slider { width: 60%; margin-top: 20px; }
+button { padding: 8px 14px; margin: 10px; cursor:pointer; }
+</style>
+</head>
+<body>
+
+<div class="circle" id="circle" style="--deg: 360deg;">
+  <div class="time" id="timeText">00:05:00</div>
+</div>
+
+<input type="range" class="slider" id="slider" min="10" max="7200" value="300">
+
+<br/>
+
+<button id="startBtn">Start</button>
+<button id="resetBtn">Reset</button>
+
+<script>
+let total = 300;
+let left = 300;
+let running = false;
+let timer = null;
+
+function fmt(s) {
+    const h = String(Math.floor(s/3600)).padStart(2,"0");
+    const m = String(Math.floor((s%3600)/60)).padStart(2,"0");
+    const sec = String(s%60).padStart(2,"0");
+    return `${h}:${m}:${sec}`;
+}
+
+function update() {
+    document.getElementById("timeText").textContent = fmt(left);
+    const deg = 360 * (left / total);
+    document.getElementById("circle").style.setProperty("--deg", deg+"deg");
+}
+
+document.getElementById("slider").oninput = (e) => {
+    if (!running) {
+        total = Number(e.target.value);
+        left = total;
+        update();
+    }
+};
+
+document.getElementById("startBtn").onclick = () => {
+    if (running) return;
+    running = true;
+
+    timer = setInterval(() => {
+        left--;
+        update();
+        if (left <= 0) {
+            running = false;
+            clearInterval(timer);
+        }
+    }, 1000);
+};
+
+document.getElementById("resetBtn").onclick = () => {
+    clearInterval(timer);
+    running = false;
+    left = total;
+    update();
+};
+
+update();
+</script>
+
+</body>
+</html>
